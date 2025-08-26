@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RPG Visual — Os Três Porquinhos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --forest-1:#0b3d2e; /* fundo profundo */
+      --forest-2:#145a3d; /* copa */
+      --forest-3:#1f7a4c; /* folhas médias */
+      --forest-4:#2ca161; /* destaque folhas */
+      --forest-5:#7a5c2e; /* tronco */
+      --leaf:#b2e5b8; /* detalhes */
+      --sky:#d9f3e4; /* neblina */
+      --sun:#ffd87b; /* luz */
+      --text:#0f1f17;
+      --card:#e8f6efee;
+      --accent:#2f9e44; /* botões */
+      --accent-2:#247b33;
+      --danger:#b83b3b;
+      --shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Arial,"Noto Sans","Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background: radial-gradient(1200px 600px at 80% -10%, var(--sun), transparent 60%),
+                  linear-gradient(180deg, #0a2e24 0%, #0e4030 40%, #0d362a 100%);
+      overflow:hidden;
+    }
+    /* Fundo florestal com camadas parallax */
+    .layers{
+      position:fixed; inset:0; pointer-events:none; overflow:hidden;
+    }
+    .layer{position:absolute; inset:0; background-repeat:repeat-x; background-position:bottom; opacity:.8}
+    .l1{background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300"><g fill="%23145a3d" opacity="0.35"><path d="M0 250 Q100 200 200 250 T400 250 T600 250 T800 250 T1000 250 T1200 250 V300 H0z"/></g></svg>'); transform:translateZ(0)}
+    .l2{background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300"><g fill="%231f7a4c" opacity="0.45"><path d="M0 260 Q120 210 240 260 T480 260 T720 260 T960 260 T1200 260 V300 H0z"/></g></svg>');}
+    .l3{background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300"><g fill="%232ca161" opacity="0.55"><path d="M0 270 Q100 230 200 270 T400 270 T600 270 T800 270 T1000 270 T1200 270 V300 H0z"/></g></svg>');}
+    .leaves{
+      position:absolute; inset:0; background-image: radial-gradient(2px 2px at 10% 20%, var(--leaf), transparent 30%), radial-gradient(2px 2px at 60% 40%, var(--leaf), transparent 30%), radial-gradient(2px 2px at 30% 80%, var(--leaf), transparent 30%), radial-gradient(2px 2px at 90% 70%, var(--leaf), transparent 30%);
+      animation: drift 24s linear infinite;
+      opacity:.35;
+    }
+    @keyframes drift{0%{transform:translateY(0)} 100%{transform:translateY(40px)}}
+
+    /* Container principal */
+    .wrap{
+      position:relative; display:grid; place-items:center; min-height:100dvh; padding:clamp(12px,2vw,24px);
+    }
+    .card{
+      width:min(920px, 92vw);
+      background:var(--card);
+      backdrop-filter: blur(8px) saturate(110%);
+      border:1px solid rgba(255,255,255,.35);
+      border-radius:28px; box-shadow:var(--shadow);
+      overflow:hidden;
+      display:grid; grid-template-rows:auto 1fr auto;
+    }
+    header{
+      padding:20px 24px; display:flex; align-items:center; gap:12px;
+      background: linear-gradient(90deg, rgba(255,255,255,.4), rgba(255,255,255,.1));
+    }
+    header .title{font-weight:800; letter-spacing:.3px}
+    header .badge{margin-left:auto; font-size:.85rem; padding:6px 10px; background:#ffffffb3; border-radius:999px}
+
+    .scene{
+      display:grid; grid-template-columns: 160px 1fr; gap:18px; align-items:center; padding:22px 24px 8px 24px;
+    }
+    @media (max-width:720px){ .scene{grid-template-columns:1fr} }
+
+    .art{
+      width:160px; height:160px; border-radius:24px; background:linear-gradient(135deg, #2b6d4a, #194835);
+      display:grid; place-items:center; font-size:64px; box-shadow: inset 0 0 0 3px #ffffff66, 0 8px 20px #0000001a;
+    }
+    .text{font-size:1.05rem; line-height:1.55;}
+
+    .choices{padding:8px 24px 24px 24px; display:grid; grid-template-columns:repeat(2,1fr); gap:12px}
+    @media (max-width:720px){ .choices{grid-template-columns:1fr} }
+
+    .btn{
+      border:0; padding:14px 16px; border-radius:16px; font-weight:600; cursor:pointer;
+      background:linear-gradient(180deg, var(--accent), var(--accent-2));
+      color:#fff; box-shadow:0 6px 14px rgba(0,0,0,.2), inset 0 1px 0 #ffffff33;
+      transition: transform .05s ease, filter .2s ease, opacity .3s ease;
+    }
+    .btn:hover{filter: brightness(1.05)}
+    .btn:active{transform: translateY(1px)}
+
+    .btn.alt{ background:linear-gradient(180deg, #327b55, #1f5a3c); }
+    .btn.warn{ background:linear-gradient(180deg, var(--danger), #7b2626); }
+    .btn.ghost{ background:transparent; color:#083c2e; border:2px solid #083c2e33 }
+
+    footer{ display:flex; align-items:center; justify-content:space-between; padding:16px 24px; gap:12px; background:linear-gradient(0deg, rgba(255,255,255,.2), transparent); }
+    .progress{ height:10px; flex:1; background:#ffffffaa; border-radius:999px; overflow:hidden; box-shadow: inset 0 1px 2px #0000001a; }
+    .progress > i{ display:block; height:100%; width:0%; background:linear-gradient(90deg, var(--forest-4), var(--forest-2)); transition:width .6s ease; }
+
+    .topbar{ position:absolute; inset:auto 24px 24px auto; display:flex; gap:10px }
+
+    .hidden{display:none !important}
+
+    .toast{ position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:#0e3b2f; color:#eafff4; padding:10px 14px; border-radius:12px; box-shadow: var(--shadow); font-size:.9rem; opacity:0; pointer-events:none; transition:opacity .25s ease }
+    .toast.show{ opacity:1 }
+  </style>
+</head>
+<body>
+  <div class="layers">
+    <div class="layer l1" style="animation: move1 60s linear infinite"></div>
+    <div class="layer l2" style="animation: move2 90s linear infinite"></div>
+    <div class="layer l3" style="animation: move3 120s linear infinite"></div>
+    <div class="leaves"></div>
+  </div>
+
+  <style>
+    @keyframes move1{ from{ background-position:0 100% } to{ background-position:-1200px 100% } }
+    @keyframes move2{ from{ background-position:0 100% } to{ background-position:-900px 100% } }
+    @keyframes move3{ from{ background-position:0 100% } to{ background-position:-600px 100% } }
+  </style>
+
+  <div class="wrap">
+    <div class="card" role="application" aria-label="RPG Visual: Os Três Porquinhos">
+      <header>
+        <div class="art" aria-hidden="true">🐷🌲</div>
+        <div>
+          <div class="title">Os Três Porquinhos — RPG Visual</div>
+          <small>Faça escolhas. Algumas levam ao fracasso. Descubra o caminho do final clássico.</small>
+        </div>
+        <span class="badge" id="badge">Capítulo 1</span>
+      </header>
+
+      <main class="scene" id="scene">
+        <div class="art" id="art" aria-hidden="true">🌤️</div>
+        <div class="text" id="text">
+          Carregando história...
+        </div>
+      </main>
+
+      <div class="choices" id="choices"></div>
+
+      <footer>
+        <button class="btn ghost" id="btnBack" aria-label="Voltar" title="Voltar" disabled>⟵ Voltar</button>
+        <div class="progress" aria-label="Progresso da história" title="Progresso">
+          <i id="bar"></i>
+        </div>
+        <div class="topbar">
+          <button class="btn alt" id="btnRestart" title="Recomeçar (R)">Recomeçar</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // === Estrutura de dados das cenas ===
+    // Cada cena tem: id, titulo, art (emoji), texto, choices[{label, to, fail, hint}] e (opcional) end:'success'|'fail'
+    const SCENES = {
+      start:{
+        id:'start', title:'Capítulo 1', art:'🌤️',
+        text:`Os três porquinhos deixam a casa da mamãe para construir suas próprias moradas.\nCada um precisa decidir como e onde viver. O lobo anda pela floresta...`,
+        choices:[
+          {label:'Seguir pela trilha ensolarada', to:'meadow'},
+          {label:'Cortar caminho pelo matagal', to:'thicket', fail:true, hint:'Caminho traiçoeiro.'}
+        ],
+      },
+      meadow:{
+        id:'meadow', title:'Capítulo 2', art:'🪵',
+        text:`Chegando a um campo aberto, os porquinhos encontram materiais.\nO primeiro porquinho quer acabar rápido e aproveitar o dia.`,
+        choices:[
+          {label:'Construir uma casa de palha', to:'straw'},
+          {label:'Construir uma casa de madeira', to:'wood'},
+          {label:'Juntar-se ao irmão dedicado (tijolos)', to:'brickPlan'}
+        ],
+      },
+      thicket:{
+        id:'thicket', title:'Atalho perigoso', art:'🕸️',
+        text:`O matagal esconde raízes e espinhos. O lobo fareja por perto...\nUm estalo! Vocês caem num buraco de caçador.`,
+        choices:[
+          {label:'Gritar por ajuda', to:'failTrap', fail:true, hint:'O lobo ouve.'},
+          {label:'Usar um tronco para escalar', to:'meadow'}
+        ]
+      },
+      straw:{
+        id:'straw', title:'Casa de Palha', art:'🌾',
+        text:`A casa de palha fica pronta num instante. O primeiro porquinho ri e vai cochilar.`,
+        choices:[
+          {label:'Reforçar a porta (leva tempo)', to:'wolfArrives'},
+          {label:'Dormir sem preocupação', to:'failStraw', fail:true, hint:'Confiança demais.'}
+        ]
+      },
+      wood:{
+        id:'wood', title:'Casa de Madeira', art:'🪵',
+        text:`A casa de madeira é melhor que palha, mas ainda frágil. O segundo porquinho está confiante.`,
+        choices:[
+          {label:'Travar as janelas e portas', to:'wolfArrives'},
+          {label:'Chamar o irmão para festa', to:'failWood', fail:true, hint:'Barulho atrai o lobo.'}
+        ]
+      },
+      brickPlan:{
+        id:'brickPlan', title:'Plano dos Tijolos', art:'🧱',
+        text:`O terceiro porquinho propõe trabalhar firme: argamassa, tijolos, chaminé. Vai demorar, mas será seguro.`,
+        choices:[
+          {label:'Ajudar a construir com tijolos', to:'brickBuild'},
+          {label:'Desistir e tentar madeira', to:'wood'}
+        ]
+      },
+      brickBuild:{
+        id:'brickBuild', title:'Casa de Tijolos', art:'🏠',
+        text:`Dias de esforço valem a pena. A casa de tijolos fica sólida, com porta reforçada e chaminé alta.`,
+        choices:[
+          {label:'Preparar sopa e descansar', to:'wolfAtBrick'}
+        ]
+      },
+      wolfArrives:{
+        id:'wolfArrives', title:'O Lobo Chega', art:'🐺',
+        text:`— Eu vou assoprar, assoprar, e a sua casa vou derrubar!\nVocê escuta passos pesados e um uivo.`,
+        choices:[
+          {label:'Correr para a casa de tijolos do irmão', to:'brickBuild'},
+          {label:'Enfrentar o lobo lá fora', to:'failFaceWolf', fail:true, hint:'Não é boa ideia.'}
+        ]
+      },
+      wolfAtBrick:{
+        id:'wolfAtBrick', title:'O Lobo na Casa de Tijolos', art:'🐺🏠',
+        text:`O lobo tenta soprar, mas a casa nem balança. Furioso, ele resolve descer pela chaminé...`,
+        choices:[
+          {label:'Acender o caldeirão com água fervendo', to:'classicEnd'},
+          {label:'Abrir a porta para conversar', to:'failOpenDoor', fail:true, hint:'Ingenuidade fatal.'}
+        ]
+      },
+      // Falhas dedicadas
+      failTrap:{ id:'failTrap', title:'Fracasso', art:'🕳️', text:`Seu chamado ecoa pela floresta. O lobo encontra o buraco primeiro... FIM.`, end:'fail', choices:[{label:'Recomeçar', to:'start'}] },
+      failStraw:{ id:'failStraw', title:'Fracasso', art:'🌬️', text:`Um sopro só e a casa de palha voa pelos ares. Você foge, mas o lobo é mais rápido. FIM.`, end:'fail', choices:[{label:'Recomeçar', to:'start'}] },
+      failWood:{ id:'failWood', title:'Fracasso', art:'🎉🐺', text:`A música alta atrai o lobo. Dois sopros e a casa de madeira cai. Sem abrigo, você é pego. FIM.`, end:'fail', choices:[{label:'Recomeçar', to:'start'}] },
+      failFaceWolf:{ id:'failFaceWolf', title:'Fracasso', art:'⚠️', text:`Coragem sem preparo vira imprudência. O lobo é mais forte. FIM.`, end:'fail', choices:[{label:'Recomeçar', to:'start'}] },
+      failOpenDoor:{ id:'failOpenDoor', title:'Fracasso', art:'🚪🐺', text:`Você abre a porta. O lobo aproveita a brecha e avança. FIM.`, end:'fail', choices:[{label:'Recomeçar', to:'start'}] },
+
+      // Final clássico
+      classicEnd:{ id:'classicEnd', title:'Final Clássico', art:'🏆', end:'success',
+        text:`Com o caldeirão fervendo, o lobo desce pela chaminé e cai direto na panela!\nUivando, foge correndo e nunca mais volta. Os três porquinhos vivem seguros na casa de tijolos.`,
+        choices:[ {label:'Recomeçar a história', to:'start'} ] },
+    };
+
+    // === Engine simples ===
+    const $ = (id)=>document.getElementById(id);
+    const elText = $('text');
+    const elArt = $('art');
+    const elChoices = $('choices');
+    const elBar = $('bar');
+    const elBadge = $('badge');
+    const btnBack = $('btnBack');
+    const btnRestart = $('btnRestart');
+    const toast = $('toast');
+
+    let historyStack = []; // para botão Voltar
+    let stepsToEnd = 8;    // usado para progresso aproximado
+
+    function setScene(id, pushHistory=true){
+      const sc = SCENES[id];
+      if(!sc) return;
+      if(pushHistory){ historyStack.push(id); }
+      // Acessibilidade & conteúdo
+      elBadge.textContent = sc.title || 'Capítulo';
+      elArt.textContent = sc.art || '🌲';
+      elText.innerHTML = sc.text.replace(/\n/g,'<br>');
+
+      // Construir botões de escolha
+      elChoices.innerHTML = '';
+      sc.choices.forEach(ch => {
+        const b = document.createElement('button');
+        b.className = 'btn' + (ch.fail ? ' warn' : '');
+        b.textContent = ch.label;
+        b.setAttribute('aria-label', ch.label);
+        if(ch.fail) b.title = ch.hint || 'Risco de fracasso';
+        b.addEventListener('click', ()=>{
+          if(ch.fail){
+            // feedback breve
+            ping(`Escolha arriscada!`);
+          }
+          if(sc.end){
+            // se estiver num fim, recomeça
+            historyStack = [];
+          }
+          setScene(ch.to);
+          updateProgress();
+        });
+        elChoices.appendChild(b);
+      });
+
+      // Estados especiais: finais
+      if(sc.end === 'fail' || sc.end === 'success'){
+        btnBack.disabled = true;
+        btnBack.classList.add('disabled');
+      } else {
+        btnBack.disabled = historyStack.length<=1;
+        btnBack.classList.toggle('disabled', btnBack.disabled);
+      }
+      updateProgress();
+    }
+
+    function updateProgress(){
+      // progresso heurístico: cena atual vs. caminho ideal até o final
+      const current = historyStack[historyStack.length-1];
+      // Quanto mais perto de classicEnd, maior a barra
+      const important = ['start','meadow','brickPlan','brickBuild','wolfAtBrick','classicEnd'];
+      let idx = important.indexOf(current);
+      if(idx < 0) idx = Math.min(historyStack.length/2, important.length-1);
+      const pct = Math.max(6, Math.min(100, Math.round((idx/(important.length-1))*100)));
+      elBar.style.width = pct + '%';
+    }
+
+    function ping(msg){
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(ping._t);
+      ping._t = setTimeout(()=>toast.classList.remove('show'), 1200);
+    }
+
+    // Controles globais
+    btnBack.addEventListener('click', ()=>{
+      if(historyStack.length>1){
+        historyStack.pop(); // remove atual
+        const prev = historyStack.pop(); // volta um
+        setScene(prev);
+        updateProgress();
+      }
+    });
+    btnRestart.addEventListener('click', ()=>{ historyStack=[]; setScene('start'); ping('História reiniciada'); });
+
+    // Atalhos de teclado úteis
+    window.addEventListener('keydown', (e)=>{
+      if(e.key==='r' || (e.ctrlKey && e.key.toLowerCase()==='r')){ e.preventDefault(); btnRestart.click(); }
+      if(e.key==='Escape'){ btnBack.click(); }
+    });
+
+    // Boot
+    setScene('start');
+  </script>
+</body>
+</html>
